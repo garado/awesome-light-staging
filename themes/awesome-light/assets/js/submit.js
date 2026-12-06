@@ -601,7 +601,7 @@
     lines.push("### Long description", "", getLongDescriptionMarkdown().trim() || "_No response_", "");
     lines.push("### Screenshots", "", screenshots.join("\n"), "");
     if (issueNumber) {
-      lines.push("### Edit this submission", "", REDIRECT_URI + "?issue=" + issueNumber, "");
+      lines.push("\n", "### Edit this submission", "", REDIRECT_URI + "?issue=" + issueNumber, "");
     }
     return lines.join("\n");
   }

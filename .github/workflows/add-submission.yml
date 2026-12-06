@@ -60,18 +60,6 @@ jobs:
               .filter((s) => !/^<\/?details>$/i.test(s) && !/^<summary>/i.test(s));
             const lightSdk = field("Built with the Light SDK?") === "Yes";
 
-            if (name) {
-              const desiredTitle = `[Submission]: Add ${name}`;
-              if (context.payload.issue.title !== desiredTitle) {
-                await github.rest.issues.update({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: context.issue.number,
-                  title: desiredTitle,
-                });
-              }
-            }
-
             // collapse the (often huge) Screenshots section of the issue body into a <details> block
             {
               const screenshotsSectionRe = /### Screenshots\s*\n\s*([^\n]*(?:\n(?!### )[^\n]*)*)/i;
