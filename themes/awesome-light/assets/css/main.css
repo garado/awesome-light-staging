@@ -1000,6 +1000,14 @@ code {
 
 .imf-btn:hover { border-color: var(--muted); }
 
+.imf-btn:disabled,
+.imf-btn.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.imf-btn:disabled:hover,
+.imf-btn.is-disabled:hover { border-color: var(--border); }
+
 .imf-btn--primary {
   background: none;
   border: none;

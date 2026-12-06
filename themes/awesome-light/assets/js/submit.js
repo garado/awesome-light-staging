@@ -279,7 +279,7 @@
   el("fetch-btn").addEventListener("click", function() {
     var parsed = parseRepoUrl(el("repo-url-input").value);
     if (!parsed) {
-      showToast("That doesn't look like a github.com/owner/repo URL.");
+      showToast("Invalid Github URL");
       return;
     }
     var toast = createToast("Fetching...");
@@ -304,7 +304,7 @@
                   : "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/content/apps/" + entry.dirName + "/" + ref);
               });
 
-              toast.update("Found an existing listing for this app - editing it. Submitting will update it.");
+              toast.update("This app is already submitted. This will edit the existing submission.");
               toast.dismissAfter(3500);
               return;
             }
@@ -339,13 +339,13 @@
                 if (descText) setLongDescriptionMarkdown(descText);
               }
 
-              toast.update("Fetched. Edit anything above before submitting.");
+              toast.update("Fetched repository README.");
               toast.dismissAfter(2500);
             });
           });
       })
-      .catch(function(err) {
-        toast.update("Couldn't fetch that repo (" + err.message + "). Make sure it's public.");
+      .catch(function() {
+        toast.update("Could not fetch repository. Ensure the repo is public.");
         toast.dismissAfter(4000);
       });
   });
@@ -580,13 +580,18 @@
     return longDescEditor ? longDescEditor.storage.markdown.getMarkdown() : (pendingLongDescMarkdown || "");
   }
 
+  function missingFields() {
+    var missing = [];
+    if (!el("name-input").value.trim()) missing.push("app name");
+    if (!el("category-input").value) missing.push("category");
+    if (!el("description-input").value.trim()) missing.push("short description");
+    if (screenshots.length === 0) missing.push("at least one screenshot");
+    return missing;
+  }
+
   function updateSubmitEnabled() {
-    var ok = canEdit &&
-      el("name-input").value.trim() &&
-      el("category-input").value &&
-      el("description-input").value.trim() &&
-      screenshots.length > 0;
-    el("submit-btn").disabled = !ok;
+    if (!canEdit) return; // locked for wrong author - leave the real disabled state alone
+    el("submit-btn").classList.toggle("is-disabled", missingFields().length > 0);
   }
 
   // ---- building and sending the issue -------------------------------------
@@ -643,6 +648,11 @@
   }
 
   el("submit-btn").addEventListener("click", function() {
+    var missing = missingFields();
+    if (missing.length) {
+      showToast("Submission is missing: " + missing.join(", "));
+      return;
+    }
     el("submit-btn").disabled = true;
     var payload = {
       title: (currentIssueNumber ? "" : "New submission: ") + el("name-input").value.trim(),
@@ -681,6 +691,9 @@
       .catch(function(err) {
         showError("Couldn't submit (" + err.message + ").");
       })
-      .finally(function() { updateSubmitEnabled(); });
+      .finally(function() {
+        el("submit-btn").disabled = false;
+        updateSubmitEnabled();
+      });
   });
 })();
